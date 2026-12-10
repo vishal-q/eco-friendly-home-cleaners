@@ -21,14 +21,16 @@
     "test:payments": "node scripts/verify-payments.mjs",
     "test:subscriptions": "node scripts/verify-subscriptions.mjs",
     "test:qr": "node scripts/verify-qr.mjs",
-    "vercel-build": "prisma migrate deploy && prisma db seed && next build"
+    "vercel-build": "prisma generate && next build"
   },
   "prisma": {
     "schema": "src/db/schema.prisma",
     "seed": "node prisma/seed.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-libsql": "^6.19.3",
     "@prisma/client": "^6.19.3",
     "clsx": "^2.1.1",
     "lucide-react": "^0.462.0",
@@ -49,5 +51,10 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.0"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true
   }
 }

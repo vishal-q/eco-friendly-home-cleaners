@@ -1,29 +1,41 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaLibSQL } from "@prisma/adapter-libsql";
 
-/**
- * One Prisma client per process. The global cache stops hot reload from
- * opening a new pool on every change in development.
- */
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
+function createPrismaClient(): PrismaClient {
+  const url = process.env.TURSO_DATABASE_URL?.trim();
+  const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+  if (!url || !authToken) {
+    throw new Error("Turso database credentials are missing.");
+  }
+
+  const adapter = new PrismaLibSQL({ url, authToken });
+
+  return new PrismaClient({
+    adapter,
+    log: process.env.NODE_ENV === "development"
+      ? ["warn", "error"]
+      : ["error"],
   });
+}
+
+export const prisma =
+  globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
 
-/** Health probe used by /api/v1/health. */
 export async function checkDatabase(): Promise<boolean> {
   try {
     await prisma.$queryRaw`SELECT 1`;
     return true;
-  } catch {
+  } catch (error) {
+    console.error("Database health check failed:", error);
     return false;
   }
 }

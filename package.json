@@ -20,7 +20,8 @@
     "test:cart": "node scripts/verify-cart.mjs",
     "test:payments": "node scripts/verify-payments.mjs",
     "test:subscriptions": "node scripts/verify-subscriptions.mjs",
-    "test:qr": "node scripts/verify-qr.mjs"
+    "test:qr": "node scripts/verify-qr.mjs",
+    "vercel-build": "prisma migrate deploy && prisma db seed && next build"
   },
   "prisma": {
     "schema": "src/db/schema.prisma",

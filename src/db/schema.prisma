@@ -1,0 +1,581 @@
+// Phase 4 schema. Local verification uses SQLite because this machine has no
+// PostgreSQL server or Docker. Types stay Postgres-compatible: no enums, no
+// arrays, no Json columns. To move to PostgreSQL, change `provider` below and
+// set DATABASE_URL; see docs/DATABASE_SCHEMA.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- access
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String?
+  name               String
+  phone              String?
+  emailVerifiedAt    DateTime?
+  status             String    @default("ACTIVE") // ACTIVE | SUSPENDED | DELETED
+  mfaEnabled         Boolean   @default(false)
+  mfaSecretEncrypted String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  roles          UserRole[]
+  sessions       Session[]
+  cart           Cart?
+  addresses      Address[]
+  orders         Order[]
+  subscriptions  Subscription[]
+  tickets        Ticket[]        @relation("TicketAuthor")
+  assignedTickets Ticket[]       @relation("TicketAssignee")
+  messages       TicketMessage[]
+  feedback       Feedback[]
+  auditLogs      AuditLog[]
+  consents       ConsentRecord[]
+  analytics      AnalyticsEvent[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique // CUSTOMER | SUPPORT_AGENT | CONTENT_MANAGER | QA_REGULATORY | ADMIN
+  description String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique // e.g. product.publish
+  description String
+  createdAt   DateTime         @default(now())
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+}
+
+model Address {
+  id              String   @id @default(cuid())
+  userId          String
+  label           String?
+  recipient       String
+  phone           String?
+  line1           String
+  line2           String?
+  city            String
+  region          String?
+  postalCode      String
+  country         String
+  isDefault       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ---------------------------------------------------------------- catalogue
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id                  String    @id @default(cuid())
+  slug                String    @unique
+  name                String
+  tagline             String?
+  description         String?
+  shortDescription    String?
+  fullDescription     String?
+  ingredients         String?
+  usageInstructions   String?
+  safetyInfo          String?
+  kitContents         String? // JSON array of strings
+  productType         String    @default("REFILL") // STARTER_KIT | REFILL | BUNDLE
+  pricePerRefillMinor Int?
+  pricePer500mlMinor  Int?
+  status              String    @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  isDemo              Boolean   @default(false)
+  categoryId          String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  category Category       @relation(fields: [categoryId], references: [id])
+  variants ProductVariant[]
+  images   ProductImage[]
+  feedback Feedback[]
+
+  @@index([categoryId, status])
+  @@map("products")
+}
+
+model ProductVariant {
+  id         String  @id @default(cuid())
+  productId  String
+  sku        String  @unique
+  label      String
+  priceMinor Int
+  currency   String  @default("GBP")
+  isActive   Boolean @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  product           Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batches           Batch[]
+  orderItems        OrderItem[]
+  subscriptionItems SubscriptionItem[]
+  cartItems         CartItem[]
+
+  @@index([productId, isActive])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String @id @default(cuid())
+  productId String
+  url       String
+  alt       String
+  sortOrder Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+// ---------------------------------------------------------------- QR / batches
+
+model Batch {
+  id         String    @id @default(cuid())
+  variantId  String
+  code       String    @unique // printed on the label
+  publicCode String    @unique // random code used in the QR URL
+  isActive   Boolean   @default(true)
+  producedOn DateTime?
+  bestBefore DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  variant      ProductVariant          @relation(fields: [variantId], references: [id])
+  instructions PreparationInstruction[]
+  tickets      Ticket[]
+
+  @@index([variantId])
+  @@map("batches")
+}
+
+model PreparationInstruction {
+  id           String    @id @default(cuid())
+  batchId      String
+  locale       String    @default("en-GB") // en-GB | hi-IN
+  version      Int       @default(1)
+  stepsJson    String // JSON array of {title, body}; text, not a Json column
+  safetyNotice String?
+  approvedById String?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, locale, version])
+  @@map("preparation_instructions")
+}
+
+// ---------------------------------------------------------------- commerce
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+  @@index([cartId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                String    @id @default(cuid())
+  orderNumber       String    @unique
+  userId            String
+  addressSnapshot   String // JSON copy of the address at purchase time
+  status            String    @default("PENDING") // PENDING | CONFIRMED | PAYMENT_FAILED | CANCELLED | FULFILLED | EXPIRED
+  paymentStatus     String    @default("UNPAID") // UNPAID | PAID | FAILED | REFUNDED
+  idempotencyKey    String?   @unique
+  subtotalMinor     Int
+  shippingMinor     Int       @default(0)
+  totalMinor        Int
+  currency          String    @default("GBP")
+  providerSessionId String?
+  providerOrderId   String?
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id])
+  items             OrderItem[]
+  paymentEvents     PaymentEvent[]
+  tickets           Ticket[]
+  feedback          Feedback[]
+  subscriptionCycle SubscriptionCycle?
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  variantId      String?
+  nameSnapshot   String
+  skuSnapshot    String
+  unitPriceMinor Int
+  quantity       Int
+  lineTotalMinor Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  orderId         String?
+  providerEventId String   @unique
+  type            String
+  payloadJson     String
+  receivedAt      DateTime @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@map("payment_events")
+}
+
+model Subscription {
+  id                     String    @id @default(cuid())
+  userId                 String
+  addressId              String?
+  status                 String    @default("ACTIVE") // ACTIVE | PAUSED | CANCELLED
+  intervalMonths         Int       @default(1) // 1 | 2 | 3, the only approved intervals
+  intervalDays           Int       @default(30) // kept for display, equals intervalMonths * 30
+  nextDeliveryDate       DateTime?
+  pausedUntil            DateTime?
+  cancelledAt            DateTime?
+  cancellationReason     String?
+  lastProcessedAt        DateTime?
+  providerSubscriptionId String?   @unique
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  user    User               @relation(fields: [userId], references: [id])
+  address Address?           @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items   SubscriptionItem[]
+  cycles  SubscriptionCycle[]
+
+  @@index([userId, status])
+  @@index([status, nextDeliveryDate])
+  @@map("subscriptions")
+}
+
+/**
+ * One planned delivery for a subscription. The unique pair of subscription and
+ * date is what stops the scheduler from creating two orders for the same cycle.
+ */
+model SubscriptionCycle {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  scheduledFor   DateTime
+  status         String   @default("SCHEDULED") // SCHEDULED | ORDER_CREATED | SKIPPED | BLOCKED
+  orderId        String?  @unique
+  note           String?
+  createdAt      DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  order        Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([subscriptionId, scheduledFor])
+  @@index([subscriptionId, createdAt])
+  @@map("subscription_cycles")
+}
+
+model SubscriptionItem {
+  id             String @id @default(cuid())
+  subscriptionId String
+  variantId      String
+  quantity       Int    @default(1)
+
+  subscription Subscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  variant      ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@unique([subscriptionId, variantId])
+  @@map("subscription_items")
+}
+
+// ---------------------------------------------------------------- support
+
+model Ticket {
+  id           String    @id @default(cuid())
+  ticketNumber String    @unique
+  userId       String
+  orderId      String?
+  batchId      String?
+  subject      String
+  category     String // order | product | safety | account | other
+  priority     String    @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  status       String    @default("OPEN") // OPEN | PENDING_CUSTOMER | RESOLVED | CLOSED
+  safetyFlag     Boolean   @default(false)
+  acknowledgedAt DateTime?
+  escalatedAt    DateTime?
+  assignedToId   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  closedAt     DateTime?
+
+  user       User      @relation("TicketAuthor", fields: [userId], references: [id])
+  assignedTo User?     @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  order      Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  batch      Batch?    @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  messages   TicketMessage[]
+
+  @@index([status, priority])
+  @@index([assignedToId])
+  @@index([userId, createdAt])
+  @@map("tickets")
+}
+
+model TicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  authorId   String
+  body       String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  ticket      Ticket             @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author      User               @relation(fields: [authorId], references: [id])
+  attachments TicketAttachment[]
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
+}
+
+model TicketAttachment {
+  id        String @id @default(cuid())
+  messageId String
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  storageKey String
+  createdAt DateTime @default(now())
+
+  message TicketMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("ticket_attachments")
+}
+
+// ---------------------------------------------------------------- quality
+
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  orderId   String?
+  rating    Int
+  title     String?
+  body      String?
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, productId, orderId])
+  @@index([productId, status])
+  @@map("feedback")
+}
+
+// ---------------------------------------------------------------- content
+
+model ContentPage {
+  id          String   @id @default(cuid())
+  slug        String
+  locale      String   @default("en-GB")
+  title       String
+  body        String
+  status      String   @default("DRAFT") // DRAFT | PUBLISHED
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([slug, locale])
+  @@map("content_pages")
+}
+
+model Faq {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String
+  locale      String   @default("en-GB")
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([locale, isPublished, sortOrder])
+  @@map("faqs")
+}
+
+// ---------------------------------------------------------------- ops
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  name        String
+  path        String?
+  userId      String?
+  sessionHash String?
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([name, createdAt])
+  @@map("analytics_events")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  beforeJson String?
+  afterJson  String?
+  ip         String?
+  userAgent  String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model ConsentRecord {
+  id          String   @id @default(cuid())
+  userId      String?
+  anonymousId String?
+  essential   Boolean  @default(true)
+  analytics   Boolean  @default(false)
+  marketing   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("consent_records")
+}
+
+model IntegrationConfig {
+  id         String   @id @default(cuid())
+  key        String   @unique // stripe | email | storage
+  provider   String
+  status     String   @default("NOT_CONNECTED")
+  configJson String? // non-secret settings only
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+
+  @@map("integration_configs")
+}

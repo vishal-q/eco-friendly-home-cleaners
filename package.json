@@ -1,0 +1,52 @@
+{
+  "name": "eco-cleaners-mvp",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Digital MVP for refillable glass spray bottles and dissolvable cleaning pods.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "test:api": "node scripts/verify-api.mjs",
+    "test:rbac": "node scripts/verify-rbac.mjs",
+    "test:products": "node scripts/verify-products.mjs",
+    "test:cart": "node scripts/verify-cart.mjs",
+    "test:payments": "node scripts/verify-payments.mjs",
+    "test:subscriptions": "node scripts/verify-subscriptions.mjs",
+    "test:qr": "node scripts/verify-qr.mjs"
+  },
+  "prisma": {
+    "schema": "src/db/schema.prisma",
+    "seed": "node prisma/seed.mjs"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/client": "^6.19.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.462.0",
+    "next": "^15.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "^0.35.6",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.0"
+  }
+}

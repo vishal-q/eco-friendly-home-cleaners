@@ -14,6 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "db:create-admin": "node --env-file=.env scripts/create-admin.mjs",
     "test:api": "node scripts/verify-api.mjs",
     "test:rbac": "node scripts/verify-rbac.mjs",
     "test:products": "node scripts/verify-products.mjs",

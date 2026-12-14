@@ -35,6 +35,10 @@ export const productInputSchema = z.object({
   kitContents: z.array(z.string().trim().min(1).max(200)).max(12).default([]),
   pricePerRefillMinor: z.number().int().min(0).max(10_000_000).nullable().optional(),
   pricePer500mlMinor: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  salePriceMinor: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  stockQuantity: z.number().int("Use a whole number.").min(0).max(1_000_000).optional(),
+  lowStockThreshold: z.number().int().min(0).max(100_000).optional(),
+  isFeatured: z.boolean().optional(),
   imageUrls: z.array(z.string().trim().max(500)).max(8).default([]),
   variants: z
     .array(variantInputSchema)
@@ -44,6 +48,7 @@ export const productInputSchema = z.object({
 
 export const productUpdateSchema = productInputSchema.partial().extend({
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+  isActive: z.boolean().optional(),
 });
 
 export type ProductInput = z.infer<typeof productInputSchema>;

@@ -4,12 +4,15 @@ import {
   FileText,
   Headphones,
   LayoutDashboard,
+  LineChart,
   Package,
   Plug,
   QrCode,
   ScrollText,
   ShieldCheck,
+  ShoppingBag,
   Store,
+  Tags,
   TrendingDown,
   Users,
   type LucideIcon,
@@ -19,10 +22,6 @@ export type StaffNavItem = { href: string; label: string; icon: LucideIcon };
 export type StaffNavGroup = { title: string; items: StaffNavItem[] };
 export type StaffArea = "admin" | "support" | "content" | "qa";
 
-/**
- * Navigation per staff area. In Phase 3 every area is open for visual review.
- * Phase 5 filters these items by the signed-in role on the server.
- */
 export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] }> = {
   admin: {
     role: "Administrator",
@@ -32,12 +31,27 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
         items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
       },
       {
-        title: "Operations",
+        title: "Commerce",
+        items: [
+          { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+          { href: "/admin/customers", label: "Customers", icon: Users },
+          { href: "/admin/inventory", label: "Inventory", icon: Package },
+        ],
+      },
+      {
+        title: "Catalogue",
+        items: [
+          { href: "/admin/products", label: "Products", icon: Boxes },
+          { href: "/admin/categories", label: "Categories", icon: Tags },
+        ],
+      },
+      {
+        title: "Administration",
         items: [
           { href: "/admin/users", label: "Users and roles", icon: Users },
-          { href: "/admin/store", label: "Store settings", icon: Store },
+          { href: "/admin/store", label: "Settings", icon: Store },
           { href: "/admin/integrations", label: "Integrations", icon: Plug },
-          { href: "/admin/analytics", label: "Analytics", icon: TrendingDown },
+          { href: "/admin/analytics", label: "Analytics", icon: LineChart },
         ],
       },
       {
@@ -62,6 +76,8 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
         items: [
           { href: "/support-desk", label: "Dashboard", icon: LayoutDashboard },
           { href: "/support-desk/tickets", label: "Tickets", icon: Headphones },
+          { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
+          { href: "/admin/customers", label: "Customers", icon: Users },
         ],
       },
       {
@@ -88,7 +104,10 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
       },
       {
         title: "Reference",
-        items: [{ href: "/qa", label: "QA status", icon: ShieldCheck }],
+        items: [
+          { href: "/admin/inventory", label: "Inventory", icon: Package },
+          { href: "/qa", label: "QA status", icon: ShieldCheck },
+        ],
       },
     ],
   },

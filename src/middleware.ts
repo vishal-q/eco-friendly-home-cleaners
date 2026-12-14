@@ -15,6 +15,8 @@ const COOKIE = process.env.SESSION_COOKIE_NAME ?? "eco_session";
 const PROTECTED = ["/account", "/admin", "/support-desk", "/content-studio", "/qa"];
 
 function needsSession(pathname: string) {
+  // The admin sign-in page itself must stay reachable without a cookie.
+  if (pathname === "/admin/login") return false;
   return PROTECTED.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );

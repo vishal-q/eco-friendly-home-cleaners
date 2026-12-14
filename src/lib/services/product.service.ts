@@ -44,6 +44,10 @@ export function toProductDto(product: ProductRow): ProductDto {
     isDemo: product.isDemo,
     category: { slug: product.category.slug, name: product.category.name },
     priceFromMinor: prices.length ? Math.min(...prices) : null,
+    salePriceMinor: product.salePriceMinor,
+    stockQuantity: product.stockQuantity,
+    lowStockThreshold: product.lowStockThreshold,
+    isFeatured: product.isFeatured,
     pricePerRefillMinor: product.pricePerRefillMinor,
     pricePer500mlMinor: product.pricePer500mlMinor,
     currency: product.variants[0]?.currency ?? "GBP",
@@ -160,6 +164,10 @@ export async function createProduct(input: ProductInput, actorId: string) {
         kitContents: input.kitContents.length ? JSON.stringify(input.kitContents) : null,
         pricePerRefillMinor: input.pricePerRefillMinor ?? null,
         pricePer500mlMinor: input.pricePer500mlMinor ?? null,
+        salePriceMinor: input.salePriceMinor ?? null,
+        stockQuantity: input.stockQuantity ?? 0,
+        lowStockThreshold: input.lowStockThreshold ?? 5,
+        isFeatured: input.isFeatured ?? false,
         variants: {
           create: input.variants.map((variant) => ({
             sku: variant.sku,
@@ -251,6 +259,19 @@ export async function updateProduct(
         ...(input.pricePer500mlMinor !== undefined
           ? { pricePer500mlMinor: input.pricePer500mlMinor }
           : {}),
+        ...(input.salePriceMinor !== undefined
+          ? { salePriceMinor: input.salePriceMinor }
+          : {}),
+        ...(input.stockQuantity !== undefined
+          ? { stockQuantity: input.stockQuantity }
+          : {}),
+        ...(input.lowStockThreshold !== undefined
+          ? { lowStockThreshold: input.lowStockThreshold }
+          : {}),
+        ...(input.isFeatured !== undefined
+          ? { isFeatured: input.isFeatured }
+          : {}),
+        ...(input.status ? { deletedAt: input.status === "ARCHIVED" ? existing.deletedAt : null } : {}),
       },
     });
 
@@ -311,8 +332,14 @@ export async function updateProduct(
         action: "product.updated",
         entityType: "Product",
         entityId: id,
-        beforeJson: JSON.stringify({ status: existing.status }),
-        afterJson: JSON.stringify({ status: input.status ?? existing.status }),
+        beforeJson: JSON.stringify({
+          status: existing.status,
+          stockQuantity: existing.stockQuantity,
+        }),
+        afterJson: JSON.stringify({
+          status: input.status ?? existing.status,
+          stockQuantity: input.stockQuantity ?? existing.stockQuantity,
+        }),
       },
     });
   });

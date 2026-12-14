@@ -20,6 +20,10 @@ export type ProductDto = {
   isDemo: boolean;
   category: { slug: string; name: string };
   priceFromMinor: number | null;
+  salePriceMinor: number | null;
+  stockQuantity: number;
+  lowStockThreshold: number;
+  isFeatured: boolean;
   pricePerRefillMinor: number | null;
   pricePer500mlMinor: number | null;
   currency: string;

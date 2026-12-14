@@ -137,6 +137,7 @@ model Category {
   slug        String    @unique
   name        String
   description String?
+  imageUrl    String?
   sortOrder   Int       @default(0)
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
@@ -162,6 +163,10 @@ model Product {
   productType         String    @default("REFILL") // STARTER_KIT | REFILL | BUNDLE
   pricePerRefillMinor Int?
   pricePer500mlMinor  Int?
+  salePriceMinor      Int?
+  stockQuantity       Int       @default(0)
+  lowStockThreshold   Int       @default(5)
+  isFeatured          Boolean   @default(false)
   status              String    @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
   isDemo              Boolean   @default(false)
   categoryId          String

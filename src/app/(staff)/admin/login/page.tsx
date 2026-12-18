@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
             <ShieldCheck className="size-3.5" aria-hidden="true" />
             Staff access
           </span>
-          <h1 className="font-display text-3xl text-forest-950">Verde Home admin</h1>
+          <h1 className="font-display text-3xl text-forest-950">Renvyora admin</h1>
           <p className="text-sm text-ink-600">
             Sign in with an administrator account. Access is checked on the server.
           </p>

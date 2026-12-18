@@ -9,8 +9,7 @@ Premium eco home care: calm, precise, product-led. Large serif headings, generou
 white space, warm paper tones and deep green. No gradients beyond a faint radial
 wash on the home hero, no decorative animation, no crowded layouts.
 
-The name "Verde Home" and the leaf wordmark are **temporary**. They exist so the
-layout can be reviewed. Final brand assets are `PRD-DEPENDENT`.
+The brand name is "Renvyora" with the leaf wordmark. The mark is drawn with SVG. Final brand assets are `PRD-DEPENDENT`.
 
 ## 2. Colour tokens
 

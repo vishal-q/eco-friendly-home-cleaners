@@ -80,7 +80,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-sand-100/15 pt-6 text-xs text-sand-300/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Verde Home. Design build in progress.
+            © {new Date().getFullYear()} Renvyora. Design build in progress.
           </p>
           <p className="max-w-xl leading-relaxed">
             Product names, prices, contents, ingredients and safety statements

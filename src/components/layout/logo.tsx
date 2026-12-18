@@ -2,8 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * Temporary wordmark. The final logo and name come from the brand assets in
- * the PRD. The mark is drawn with SVG so it stays sharp at every size.
+ * Renvyora wordmark. The mark is drawn with SVG so it stays sharp at every size.
  */
 export function Logo({
   tone = "dark",
@@ -17,7 +16,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label="Home — Concentrated Eco-Friendly Home Cleaners"
+      aria-label="Home — Renvyora"
       className={cn(
         "group inline-flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-400",
         className,
@@ -57,7 +56,7 @@ export function Logo({
             tone === "light" ? "text-sand-50" : "text-forest-950",
           )}
         >
-          Verde Home
+          Renvyora
         </span>
         {showTagline ? (
           <span

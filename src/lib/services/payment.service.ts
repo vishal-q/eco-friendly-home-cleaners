@@ -58,7 +58,7 @@ export async function preparePayment(userId: string, orderId: string) {
       amountMinor: order.totalMinor,
       currency: order.currency,
       orderNumber: order.orderNumber,
-      name: "Verde Home",
+      name: "Renvyora",
       description: `${order.items.length} item order`,
       reused: true,
     };
@@ -109,7 +109,7 @@ export async function preparePayment(userId: string, orderId: string) {
     amountMinor: order.totalMinor,
     currency: order.currency,
     orderNumber: order.orderNumber,
-    name: "Verde Home",
+    name: "Renvyora",
     description: `${order.items.length} item order`,
     reused: false,
   };

@@ -42,7 +42,7 @@ export function generateMfaSecret(): string {
   return base32Encode(crypto.randomBytes(20));
 }
 
-export function otpauthUri(secret: string, account: string, issuer = "Concentrated Cleaners"): string {
+export function otpauthUri(secret: string, account: string, issuer = "Renvyora"): string {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }
 

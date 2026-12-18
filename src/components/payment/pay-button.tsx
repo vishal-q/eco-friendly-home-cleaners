@@ -124,7 +124,7 @@ export function PayButton({
       key: data.keyId,
       amount: data.amountMinor,
       currency: data.currency,
-      name: "Verde Home",
+      name: "Renvyora",
       description: `Order ${orderNumber}`,
       order_id: data.providerOrderId,
       prefill: { name: customerName, email: customerEmail },

@@ -1,4 +1,4 @@
-# Concentrated Eco-Friendly Home Cleaners
+# Renvyora
 
 Digital MVP for refillable glass spray bottles and dissolvable cleaning pods:
 public website, catalog, checkout, customer accounts, QR preparation

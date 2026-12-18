@@ -4,12 +4,12 @@ import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
   title: {
-    default: "Verde Home — refillable cleaning, made simple",
-    template: "%s · Verde Home",
+    default: "Renvyora — refillable cleaning, made simple",
+    template: "%s · Renvyora",
   },
   description:
     "Refillable glass spray bottles with dissolvable cleaning pods. Fill with water, add a pod, follow the approved instructions.",
-  applicationName: "Verde Home",
+  applicationName: "Renvyora",
   robots: { index: false, follow: false },
 };
 

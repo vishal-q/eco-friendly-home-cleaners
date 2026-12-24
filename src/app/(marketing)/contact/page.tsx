@@ -1,42 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Clock, Mail, MessageSquare, ShieldAlert } from "lucide-react";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { Alert } from "@/components/ui/alert";
 import { ContactForm } from "@/components/forms/contact-form";
+import { getContactPage } from "@/lib/cms/data";
+import { canPreviewCms } from "@/lib/cms/preview";
+import { PreviewBanner } from "@/components/cms/preview-banner";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Talk to the support team about an order, a product or a safety concern.",
-};
+export const dynamic = "force-dynamic";
 
-const channels = [
-  {
-    icon: MessageSquare,
-    title: "Support tickets",
-    body: "The best route for an order question. A ticket keeps the history in one place.",
-    href: "/account/support",
-    linkLabel: "Open a ticket",
-  },
-  {
-    icon: Mail,
-    title: "Email",
-    body: "The support address is added when the mailbox and sending domain are confirmed.",
-    href: "/support",
-    linkLabel: "Read the support page",
-  },
-  {
-    icon: ShieldAlert,
-    title: "Safety concern",
-    body: "Reports about a product reaction or a damaged label are flagged for the quality team.",
-    href: "/ingredients-and-safety",
-    linkLabel: "Safety information",
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getContactPage();
+  return {
+    title: page.seoTitle ?? page.title,
+    description: page.seoDescription ?? page.summary,
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  const previewParams = await searchParams;
+  const preview = previewParams.preview === "1" && (await canPreviewCms());
+  const page = await getContactPage(preview);
+  const c = page.content;
+
   return (
     <div className="container-page py-10 sm:py-12">
+      <PreviewBanner status={page.status} />
       <Breadcrumb
         items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         className="mb-5"
@@ -45,53 +37,64 @@ export default function ContactPage() {
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
         <div className="space-y-6">
           <div className="space-y-2">
-            <p className="eyebrow">Contact</p>
+            <p className="eyebrow">{c.eyebrow}</p>
             <h1 className="font-display text-4xl leading-tight text-forest-950">
-              Tell us what happened
+              {c.title}
             </h1>
             <p className="max-w-lg text-[0.98rem] leading-relaxed text-ink-600">
-              Include the order number if you have one. For a safety concern,
-              tell us the product name, the batch code from the label and what
-              went wrong.
+              {c.subtitle}
             </p>
           </div>
 
-          <Alert tone="note" title="Response times are not published yet">
-            Opening hours and reply targets will be set by the support team
-            before launch. This page does not promise a response time.
-          </Alert>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {c.email ? (
+              <li className="rounded-xl border border-sand-200 bg-white p-4">
+                <Mail className="size-4 text-forest-600" aria-hidden="true" />
+                <h2 className="mt-2.5 font-display text-lg text-forest-950">Email</h2>
+                <a href={`mailto:${c.email}`} className="mt-1 inline-block break-all text-sm text-forest-800 underline underline-offset-4">
+                  {c.email}
+                </a>
+              </li>
+            ) : null}
+            {c.phone ? (
+              <li className="rounded-xl border border-sand-200 bg-white p-4">
+                <Phone className="size-4 text-forest-600" aria-hidden="true" />
+                <h2 className="mt-2.5 font-display text-lg text-forest-950">Phone</h2>
+                <a href={`tel:${c.phone.replace(/\s+/g, "")}`} className="mt-1 inline-block text-sm text-forest-800 underline underline-offset-4">
+                  {c.phone}
+                </a>
+              </li>
+            ) : null}
+            {c.address ? (
+              <li className="rounded-xl border border-sand-200 bg-white p-4">
+                <MapPin className="size-4 text-forest-600" aria-hidden="true" />
+                <h2 className="mt-2.5 font-display text-lg text-forest-950">Address</h2>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-500">{c.address}</p>
+              </li>
+            ) : null}
+            {c.hours ? (
+              <li className="rounded-xl border border-sand-200 bg-white p-4">
+                <Clock className="size-4 text-forest-600" aria-hidden="true" />
+                <h2 className="mt-2.5 font-display text-lg text-forest-950">Business hours</h2>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-500">{c.hours}</p>
+              </li>
+            ) : null}
+          </ul>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {channels.map((channel) => {
-              const Icon = channel.icon;
-              return (
-                <div
-                  key={channel.title}
-                  className="rounded-xl border border-sand-200 bg-white p-4"
-                >
-                  <Icon className="size-4 text-forest-600" aria-hidden="true" />
-                  <h2 className="mt-2.5 font-display text-lg text-forest-950">
-                    {channel.title}
-                  </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-500">
-                    {channel.body}
-                  </p>
-                  <Link
-                    href={channel.href}
-                    className="link-underline mt-2 inline-block text-xs font-medium text-forest-800"
-                  >
-                    {channel.linkLabel}
-                  </Link>
-                </div>
-              );
-            })}
+          <div className="rounded-xl border border-sand-200 bg-sand-50/60 p-4">
+            <h2 className="font-display text-lg text-forest-950">Location</h2>
+            <p className="mt-1 text-sm text-ink-600">{c.mapNote}</p>
+            {c.mapUrl ? (
+              <a
+                href={c.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline mt-2 inline-block text-xs font-medium text-forest-800"
+              >
+                Open map location
+              </a>
+            ) : null}
           </div>
-
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-500">
-            <Clock className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            The form on this page validates input on your device only. No message
-            is transmitted until the support API is built.
-          </p>
         </div>
 
         <div className="rounded-2xl border border-sand-200 bg-white p-6 shadow-soft sm:p-8">

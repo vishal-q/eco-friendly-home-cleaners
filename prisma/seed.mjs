@@ -16,6 +16,7 @@ const roles = [
   ["SUPPORT_AGENT", "Ticket queue, replies and order lookup"],
   ["PRODUCT_CONTENT_MANAGER", "Products, prices, pages and FAQs"],
   ["QA_REGULATORY", "Batch sign-off, safety review and audit read"],
+  ["EDITOR", "Website content editor: drafts and previews"],
   ["ADMIN", "Users, roles, refunds, settings and full audit"],
 ];
 
@@ -41,6 +42,7 @@ const permissions = [
 const grants = {
   SUPPORT_AGENT: ["ticket.read", "ticket.reply", "ticket.assign", "order.read_all"],
   PRODUCT_CONTENT_MANAGER: ["product.read", "product.write", "product.publish", "content.write", "batch.write"],
+  EDITOR: ["product.read", "content.write"],
   QA_REGULATORY: ["product.read", "batch.approve", "safety.signoff", "audit.read", "ticket.read"],
   ADMIN: permissions.map(([key]) => key),
 };

@@ -1,16 +1,25 @@
 import {
   Boxes,
+  Briefcase,
+  Building2,
   ClipboardList,
   FileText,
   Headphones,
+  HelpCircle,
+  Home,
+  Image as ImageIcon,
+  Info,
   LayoutDashboard,
   LineChart,
+  Mail,
+  MessageSquareQuote,
   Package,
   Plug,
   QrCode,
   ScrollText,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Store,
   Tags,
   TrendingDown,
@@ -20,7 +29,27 @@ import {
 
 export type StaffNavItem = { href: string; label: string; icon: LucideIcon };
 export type StaffNavGroup = { title: string; items: StaffNavItem[] };
-export type StaffArea = "admin" | "support" | "content" | "qa";
+export type StaffArea = "admin" | "support" | "content" | "qa" | "cms";
+
+export const cmsNav: StaffNavGroup[] = [
+  {
+    title: "Website CMS",
+    items: [
+      { href: "/admin/cms", label: "CMS overview", icon: LayoutDashboard },
+      { href: "/admin/cms/pages/home", label: "Homepage", icon: Home },
+      { href: "/admin/cms/pages/about", label: "About us", icon: Info },
+      { href: "/admin/cms/services", label: "Services and products", icon: Sparkles },
+      { href: "/admin/cms/blog", label: "Blog", icon: FileText },
+      { href: "/admin/cms/careers", label: "Careers and applications", icon: Briefcase },
+      { href: "/admin/cms/enquiries", label: "Contact and enquiries", icon: Mail },
+      { href: "/admin/cms/clients", label: "Clients and partners", icon: Building2 },
+      { href: "/admin/cms/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+      { href: "/admin/cms/faqs", label: "FAQs", icon: HelpCircle },
+      { href: "/admin/cms/legal", label: "Privacy and terms", icon: ScrollText },
+      { href: "/admin/cms/media", label: "Media library", icon: ImageIcon },
+    ],
+  },
+];
 
 export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] }> = {
   admin: {
@@ -29,6 +58,23 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
       {
         title: "Overview",
         items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+      },
+      {
+        title: "Website CMS",
+        items: [
+          { href: "/admin/cms", label: "CMS overview", icon: LayoutDashboard },
+          { href: "/admin/cms/pages/home", label: "Homepage", icon: Home },
+          { href: "/admin/cms/pages/about", label: "About us", icon: Info },
+          { href: "/admin/cms/services", label: "Services and products", icon: Sparkles },
+          { href: "/admin/cms/blog", label: "Blog", icon: FileText },
+          { href: "/admin/cms/careers", label: "Careers and applications", icon: Briefcase },
+          { href: "/admin/cms/enquiries", label: "Contact and enquiries", icon: Mail },
+          { href: "/admin/cms/clients", label: "Clients and partners", icon: Building2 },
+          { href: "/admin/cms/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+          { href: "/admin/cms/faqs", label: "FAQs", icon: HelpCircle },
+          { href: "/admin/cms/legal", label: "Privacy and terms", icon: ScrollText },
+          { href: "/admin/cms/media", label: "Media library", icon: ImageIcon },
+        ],
       },
       {
         title: "Commerce",
@@ -68,6 +114,10 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
       },
     ],
   },
+  cms: {
+    role: "Website CMS team",
+    nav: cmsNav,
+  },
   support: {
     role: "Support Agent",
     nav: [
@@ -96,6 +146,7 @@ export const staffAreas: Record<StaffArea, { role: string; nav: StaffNavGroup[] 
         title: "Manage",
         items: [
           { href: "/content-studio", label: "Dashboard", icon: LayoutDashboard },
+          { href: "/admin/cms", label: "Website CMS", icon: LayoutDashboard },
           { href: "/content-studio/products", label: "Products", icon: Boxes },
           { href: "/content-studio/qr", label: "QR codes", icon: QrCode },
           { href: "/content-studio/feedback", label: "Feedback", icon: FileText },

@@ -500,6 +500,12 @@ model ContentPage {
   title       String
   body        String
   status      String   @default("DRAFT") // DRAFT | PUBLISHED
+  summary        String?
+  heroImageUrl   String?
+  seoTitle       String?
+  seoDescription String?
+  content        String?
+  publishedAt    DateTime?
   updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -512,6 +518,7 @@ model Faq {
   id          String   @id @default(cuid())
   question    String
   answer      String
+  category    String?
   locale      String   @default("en-GB")
   sortOrder   Int      @default(0)
   isPublished Boolean  @default(false)
@@ -583,4 +590,153 @@ model IntegrationConfig {
   createdAt  DateTime @default(now())
 
   @@map("integration_configs")
+}
+
+// ---------------------------------------------------------------- website CMS
+
+model BlogPost {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  title            String
+  excerpt          String?
+  content          String
+  featuredImageUrl String?
+  authorName       String
+  category         String?
+  tags             String?
+  seoTitle         String?
+  seoDescription   String?
+  status           String    @default("DRAFT") // DRAFT | PUBLISHED
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+  @@map("blog_posts")
+}
+
+model JobOpening {
+  id                  String    @id @default(cuid())
+  slug                String    @unique
+  title               String
+  department          String
+  description         String
+  qualifications      String?
+  skills              String?
+  employmentType      String    @default("FULL_TIME") // FULL_TIME | PART_TIME | CONTRACT | INTERNSHIP
+  location            String
+  applicationDeadline DateTime?
+  status              String    @default("DRAFT") // DRAFT | OPEN | CLOSED
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  applications JobApplication[]
+
+  @@index([status, createdAt])
+  @@map("job_openings")
+}
+
+model JobApplication {
+  id          String   @id @default(cuid())
+  jobId       String
+  fullName    String
+  email       String
+  phone       String?
+  coverLetter String?
+  resumeId    String?
+  status      String   @default("NEW") // NEW | REVIEWING | SHORTLISTED | REJECTED | HIRED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  job    JobOpening  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resume MediaAsset? @relation("ApplicationResume", fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@index([jobId, status])
+  @@index([status, createdAt])
+  @@map("job_applications")
+}
+
+model ContactEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("NEW") // NEW | IN_PROGRESS | RESOLVED | ARCHIVED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@map("contact_enquiries")
+}
+
+model ClientPartner {
+  id                 String   @id @default(cuid())
+  name               String
+  type               String   @default("CLIENT") // CLIENT | PARTNER
+  category           String?
+  description        String?
+  partnershipDetails String?
+  logoUrl            String?
+  websiteUrl         String?
+  sortOrder          Int      @default(0)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([type, isActive, sortOrder])
+  @@map("client_partners")
+}
+
+model Testimonial {
+  id           String   @id @default(cuid())
+  customerName String
+  customerRole String?
+  avatarUrl    String?
+  rating       Int      @default(5)
+  content      String
+  relatedTo    String?
+  reviewDate   DateTime @default(now())
+  isFeatured   Boolean  @default(false)
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, isPublished])
+  @@map("testimonials")
+}
+
+model LegalDocument {
+  id             String   @id @default(cuid())
+  slug           String   @unique // privacy | terms
+  title          String
+  summary        String?
+  body           String // text with "## Heading" section markers
+  seoTitle       String?
+  seoDescription String?
+  lastUpdated    DateTime @default(now())
+  status         String   @default("DRAFT") // DRAFT | PUBLISHED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("legal_documents")
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  kind         String   @default("IMAGE") // IMAGE | DOCUMENT | RESUME | LOGO | TEAM | BLOG | PRODUCT
+  altText      String?
+  data         Bytes
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  applications JobApplication[] @relation("ApplicationResume")
+
+  @@index([kind, createdAt])
+  @@map("media_assets")
 }

@@ -1,0 +1,27 @@
+"use client";
+
+import { useEffect } from "react";
+import { ErrorState } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+
+export default function MarketingError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
+  return (
+    <div className="container-page py-16">
+      <ErrorState
+        title="This page could not load"
+        description="A problem stopped the page from loading. Try again in a moment."
+        action={<Button onClick={reset}>Try again</Button>}
+      />
+    </div>
+  );
+}

@@ -13,7 +13,6 @@
 import { hash } from "@node-rs/argon2";
 import { PrismaClient } from "@prisma/client";
 import { PrismaLibSQL } from "@prisma/adapter-libsql";
-import { createClient } from "@libsql/client";
 
 const email = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD ?? "";
@@ -34,8 +33,9 @@ const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
 
 if (!url) fail("Set TURSO_DATABASE_URL (production) or DATABASE_URL (local).");
 
-const client = createClient({ url, ...(authToken ? { authToken } : {}) });
-const prisma = new PrismaClient({ adapter: new PrismaLibSQL(client) });
+const prisma = new PrismaClient({
+  adapter: new PrismaLibSQL({ url, ...(authToken ? { authToken } : {}) }),
+});
 const passwordHash = await hash(password, {
   memoryCost: 19456,
   timeCost: 2,

@@ -5,6 +5,7 @@ export const STAFF_ROLES = [
   "SUPPORT_AGENT",
   "PRODUCT_CONTENT_MANAGER",
   "QA_REGULATORY",
+  "EDITOR",
   "ADMIN",
 ] as const;
 
@@ -13,6 +14,7 @@ export type Role =
   | "SUPPORT_AGENT"
   | "PRODUCT_CONTENT_MANAGER"
   | "QA_REGULATORY"
+  | "EDITOR"
   | "ADMIN";
 
 export async function requireUser(): Promise<SessionUser> {

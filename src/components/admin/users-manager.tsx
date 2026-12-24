@@ -21,7 +21,7 @@ type UserRow = {
   createdAt: string;
 };
 
-const roles = ["CUSTOMER", "SUPPORT_AGENT", "PRODUCT_CONTENT_MANAGER", "QA_REGULATORY", "ADMIN"];
+const roles = ["CUSTOMER", "SUPPORT_AGENT", "PRODUCT_CONTENT_MANAGER", "EDITOR", "QA_REGULATORY", "ADMIN"];
 
 export function UsersManager({ currentUserId }: { currentUserId: string }) {
   const { toast } = useToast();

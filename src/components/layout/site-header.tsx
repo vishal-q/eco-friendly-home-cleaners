@@ -17,11 +17,11 @@ import { cn } from "@/lib/utils";
 
 const navigation = [
   { href: "/products", label: "Shop" },
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/starter-kits", label: "Starter kits" },
-  { href: "/refills", label: "Refills" },
-  { href: "/sustainability", label: "Sustainability" },
-  { href: "/ingredients-and-safety", label: "Ingredients & safety" },
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
+  { href: "/careers", label: "Careers" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
@@ -178,6 +178,30 @@ export function SiteHeader() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/faqs"
+                  className="block rounded-md px-3 py-3 text-[0.95rem] text-ink-700 hover:bg-sand-100"
+                >
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/testimonials"
+                  className="block rounded-md px-3 py-3 text-[0.95rem] text-ink-700 hover:bg-sand-100"
+                >
+                  Testimonials
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/clients-partners"
+                  className="block rounded-md px-3 py-3 text-[0.95rem] text-ink-700 hover:bg-sand-100"
+                >
+                  Clients and partners
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/support"

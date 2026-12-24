@@ -3,41 +3,76 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select, Textarea, Checkbox } from "@/components/ui/input";
+import { Input, Textarea, Checkbox } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 
-type Errors = Partial<Record<"name" | "email" | "message" | "consent", string>>;
+type Errors = Partial<
+  Record<"name" | "email" | "phone" | "subject" | "message" | "consent", string>
+>;
 
 export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const consent = data.get("consent");
+    const formElement = event.currentTarget;
+    const data = new FormData(formElement);
+    const payload = {
+      name: String(data.get("name") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim(),
+      phone: String(data.get("phone") ?? "").trim(),
+      subject: String(data.get("subject") ?? "").trim(),
+      message: String(data.get("message") ?? "").trim(),
+      consent: Boolean(data.get("consent")),
+      website: String(data.get("website") ?? ""),
+    };
 
     const next: Errors = {};
-    if (name.length < 2) next.name = "Enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+    if (payload.name.length < 2) next.name = "Enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email))
       next.email = "Enter a valid email address.";
-    if (message.length < 20)
+    if (payload.subject.length < 3) next.subject = "Enter a subject.";
+    if (payload.message.length < 20)
       next.message = "Add a little more detail (at least 20 characters).";
-    if (!consent) next.consent = "Please accept the privacy notice to continue.";
+    if (!payload.consent) next.consent = "Please accept the privacy notice to continue.";
 
     setErrors(next);
+    setFailure(null);
     if (Object.keys(next).length > 0) {
       setSubmitted(false);
       return;
     }
-    setSubmitted(true);
+
+    setSending(true);
+    try {
+      const response = await fetch("/api/v1/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setErrors(body?.error?.fields ?? {});
+        setFailure(body?.error?.message ?? "Your message was not sent. Try again.");
+        setSubmitted(false);
+        return;
+      }
+      setSubmitted(true);
+      formElement.reset();
+    } catch {
+      setFailure("Your message was not sent. Check your connection and try again.");
+      setSubmitted(false);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label="Your name"
@@ -55,14 +90,22 @@ export function ContactForm() {
           required
         />
       </div>
-
-      <Select label="What is this about?" name="topic" defaultValue="order">
-        <option value="order">An order or delivery</option>
-        <option value="product">A product question</option>
-        <option value="safety">A safety concern</option>
-        <option value="account">My account</option>
-        <option value="other">Something else</option>
-      </Select>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          label="Phone number"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          hint="Optional"
+          error={errors.phone}
+        />
+        <Input
+          label="Subject"
+          name="subject"
+          error={errors.subject}
+          required
+        />
+      </div>
 
       <Textarea
         label="Message"
@@ -74,19 +117,23 @@ export function ContactForm() {
 
       <Checkbox
         name="consent"
-        label="I have read the privacy notice and agree to be contacted about this message."
+        label="I have read the privacy policy and agree to be contacted about this message."
         error={errors.consent}
       />
 
-      <Button type="submit" leftIcon={<Send className="size-4" aria-hidden="true" />}>
+      <Button type="submit" loading={sending} loadingText="Sending" leftIcon={<Send className="size-4" aria-hidden="true" />}>
         Send message
       </Button>
 
+      {failure ? (
+        <Alert tone="danger" title="Message not sent">
+          {failure}
+        </Alert>
+      ) : null}
       {submitted ? (
-        <Alert tone="warning" title="Not sent — the support API is not built yet">
-          This form validates your input on the device, but there is no endpoint
-          to receive it in this build, so nothing was transmitted or stored. The
-          support and ticket system is added in a later phase.
+        <Alert tone="success" title="Message sent">
+          Thank you. Your message has been received and our team will reply to the
+          email address you gave.
         </Alert>
       ) : null}
     </form>

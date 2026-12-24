@@ -26,6 +26,7 @@ export function dashboardFor(user: SessionUser): string {
   if (user.roles.includes("ADMIN")) return "/admin";
   if (user.roles.includes("SUPPORT_AGENT")) return "/support-desk";
   if (user.roles.includes("PRODUCT_CONTENT_MANAGER")) return "/content-studio";
+  if (user.roles.includes("EDITOR")) return "/admin/cms";
   if (user.roles.includes("QA_REGULATORY")) return "/qa";
   return "/account";
 }

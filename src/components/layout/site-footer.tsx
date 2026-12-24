@@ -6,25 +6,28 @@ const columns = [
     title: "Shop",
     links: [
       { href: "/products", label: "All products" },
+      { href: "/services", label: "Services" },
       { href: "/starter-kits", label: "Starter kits" },
       { href: "/refills", label: "Refills" },
       { href: "/bundles", label: "Bundles" },
     ],
   },
   {
-    title: "Learn",
+    title: "Company",
     links: [
-      { href: "/how-it-works", label: "How it works" },
-      { href: "/ingredients-and-safety", label: "Ingredients and safety" },
-      { href: "/sustainability", label: "Sustainability evidence" },
-      { href: "/faqs", label: "FAQs" },
+      { href: "/about", label: "About us" },
+      { href: "/blog", label: "Blog and insights" },
+      { href: "/careers", label: "Careers" },
+      { href: "/clients-partners", label: "Clients and partners" },
+      { href: "/testimonials", label: "Testimonials" },
     ],
   },
   {
     title: "Support",
     links: [
-      { href: "/support", label: "Help centre" },
       { href: "/contact", label: "Contact us" },
+      { href: "/faqs", label: "FAQs" },
+      { href: "/support", label: "Help centre" },
       { href: "/account/support", label: "Your tickets" },
       { href: "/legal/shipping-returns", label: "Shipping and returns" },
     ],
@@ -33,8 +36,10 @@ const columns = [
     title: "Legal",
     links: [
       { href: "/legal/privacy", label: "Privacy policy" },
-      { href: "/legal/terms", label: "Terms of sale" },
+      { href: "/legal/terms", label: "Terms of service" },
       { href: "/legal/accessibility", label: "Accessibility statement" },
+      { href: "/how-it-works", label: "How it works" },
+      { href: "/sustainability", label: "Sustainability" },
     ],
   },
 ];
@@ -80,7 +85,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-sand-100/15 pt-6 text-xs text-sand-300/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Renvyora. Design build in progress.
+            © {new Date().getFullYear()} Renvyora. All rights reserved.
           </p>
           <p className="max-w-xl leading-relaxed">
             Product names, prices, contents, ingredients and safety statements

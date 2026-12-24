@@ -22,6 +22,7 @@ function homeFor(roles: string[]): string {
   if (roles.includes("ADMIN")) return "/admin";
   if (roles.includes("SUPPORT_AGENT")) return "/support-desk";
   if (roles.includes("PRODUCT_CONTENT_MANAGER")) return "/content-studio";
+  if (roles.includes("EDITOR")) return "/admin/cms";
   if (roles.includes("QA_REGULATORY")) return "/qa";
   return "/account";
 }

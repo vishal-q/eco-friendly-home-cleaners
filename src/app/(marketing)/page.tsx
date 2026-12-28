@@ -103,7 +103,7 @@ export default async function HomePage({
             ) : null}
           </div>
 
-          <div className="relative">
+          <div className="relative pb-6 sm:pb-0">
             <div className="relative aspect-4/5 overflow-hidden rounded-2xl border border-sand-200 bg-sand-100 shadow-lift sm:aspect-4/3 lg:aspect-4/5">
               {c.heroImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

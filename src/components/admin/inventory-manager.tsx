@@ -120,7 +120,7 @@ export function InventoryManager() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <Input label="Search stock" name="stock-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} className="w-60" placeholder="Name, slug or SKU" />
+          <Input label="Search stock" name="stock-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-60" placeholder="Name, slug or SKU" />
           <div className="flex gap-1.5 pb-1">
             {filters.map((item) => (
               <button

@@ -103,8 +103,8 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <Input label="Search users" name="user-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} className="w-60" placeholder="name@example.com" />
-          <Select label="Role" name="role-filter" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="w-56">
+          <Input label="Search users" name="user-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-60" placeholder="name@example.com" />
+          <Select label="Role" name="role-filter" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="w-full sm:w-56">
             <option value="">All roles</option>
             {roles.map((role) => <option key={role} value={role}>{role}</option>)}
           </Select>

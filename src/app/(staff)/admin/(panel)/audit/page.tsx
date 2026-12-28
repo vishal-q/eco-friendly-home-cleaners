@@ -71,11 +71,11 @@ export default async function AdminAuditPage({
           <form method="get" className="flex flex-wrap items-end gap-2">
             <label className="space-y-1.5 text-sm font-medium text-ink-800">
               Search
-              <input name="q" type="search" defaultValue={params.q} placeholder="Entity or entity id" className="h-11 w-64 rounded-lg border border-sand-300 bg-white px-3.5 text-sm" />
+              <input name="q" type="search" defaultValue={params.q} placeholder="Entity or entity id" className="h-11 w-full rounded-lg border border-sand-300 bg-white px-3.5 text-sm sm:w-64" />
             </label>
             <label className="space-y-1.5 text-sm font-medium text-ink-800">
               Action
-              <select name="action" defaultValue={params.action ?? ""} className="h-11 w-64 rounded-lg border border-sand-300 bg-white px-3 text-sm">
+              <select name="action" defaultValue={params.action ?? ""} className="h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-sm sm:w-64">
                 <option value="">All actions</option>
                 {actions.map((row) => <option key={row.action} value={row.action}>{row.action}</option>)}
               </select>

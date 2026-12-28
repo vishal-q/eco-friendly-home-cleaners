@@ -176,7 +176,7 @@ export function TicketThread({ ticketId, isStaff }: { ticketId: string; isStaff:
         {ticket.messages.map((message) => (
           <div
             key={message.id}
-            className={`max-w-2xl rounded-lg border p-4 text-sm ${
+            className={`min-w-0 max-w-2xl rounded-lg border p-4 text-sm ${
               message.isInternal
                 ? "border-dashed border-sand-300 bg-sand-50/60"
                 : "border-sand-200 bg-white"
@@ -186,14 +186,14 @@ export function TicketThread({ ticketId, isStaff }: { ticketId: string; isStaff:
               {message.author.name}
               {message.isInternal ? " (internal note)" : ""}
             </p>
-            <p className="mt-1 leading-relaxed text-ink-700">{message.body}</p>
+            <p className="mt-1 leading-relaxed break-words text-ink-700">{message.body}</p>
             {message.attachments.length ? (
               <ul className="mt-2 space-y-1">
                 {message.attachments.map((attachment) => (
                   <li key={attachment.id}>
                     <a
                       href={`/api/v1/tickets/attachments/${attachment.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs text-forest-800 underline"
+                      className="inline-flex max-w-full flex-wrap items-center gap-1.5 break-all text-xs text-forest-800 underline"
                     >
                       <Paperclip className="size-3" aria-hidden="true" />
                       {attachment.fileName} ({Math.round(attachment.sizeBytes / 1024)} KB)

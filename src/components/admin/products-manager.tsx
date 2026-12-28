@@ -221,16 +221,16 @@ export function ProductsManager({ categories }: { categories: Category[] }) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="w-56"
+            className="w-full sm:w-56"
             placeholder="Name or slug"
           />
-          <Select label="Category" name="category-filter" value={category} onChange={(event) => setCategory(event.target.value)} className="w-44">
+          <Select label="Category" name="category-filter" value={category} onChange={(event) => setCategory(event.target.value)} className="w-full sm:w-44">
             <option value="">All categories</option>
             {categories.map((item) => (
               <option key={item.slug} value={item.slug}>{item.name}</option>
             ))}
           </Select>
-          <Select label="Availability" name="availability-filter" value={availability} onChange={(event) => setAvailability(event.target.value)} className="w-44">
+          <Select label="Availability" name="availability-filter" value={availability} onChange={(event) => setAvailability(event.target.value)} className="w-full sm:w-44">
             <option value="all">All</option>
             <option value="active">Active</option>
             <option value="draft">Draft</option>
@@ -238,7 +238,7 @@ export function ProductsManager({ categories }: { categories: Category[] }) {
             <option value="low">Low stock</option>
             <option value="out">Out of stock</option>
           </Select>
-          <Select label="Sort" name="sort" value={sort} onChange={(event) => setSort(event.target.value)} className="w-44">
+          <Select label="Sort" name="sort" value={sort} onChange={(event) => setSort(event.target.value)} className="w-full sm:w-44">
             <option value="newest">Recently updated</option>
             <option value="name">Name</option>
             <option value="price">Highest price</option>

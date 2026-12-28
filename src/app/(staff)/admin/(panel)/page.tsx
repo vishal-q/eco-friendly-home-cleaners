@@ -146,7 +146,7 @@ export default async function AdminDashboardPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-sand-200 pt-3 text-center">
+            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-sand-200 pt-3 text-center sm:grid-cols-3">
               <div>
                 <p className="text-[0.65rem] uppercase tracking-[0.14em] text-ink-400">Six-month revenue</p>
                 <p className="mt-1 font-display text-lg text-forest-950">{formatPrice(months.reduce((sum, month) => sum + month.total, 0))}</p>

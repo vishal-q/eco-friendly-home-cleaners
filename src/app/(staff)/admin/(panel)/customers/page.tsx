@@ -51,7 +51,7 @@ export default async function AdminCustomersPage({
           <form method="get" className="flex flex-wrap items-end gap-2">
             <label className="space-y-1.5 text-sm font-medium text-ink-800">
               Search
-              <input name="q" type="search" defaultValue={q} placeholder="Name or email" className="h-11 w-72 rounded-lg border border-sand-300 bg-white px-3.5 text-sm" />
+              <input name="q" type="search" defaultValue={q} placeholder="Name or email" className="h-11 w-full rounded-lg border border-sand-300 bg-white px-3.5 text-sm sm:w-72" />
             </label>
             <Button type="submit">Search</Button>
           </form>

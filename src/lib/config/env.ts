@@ -19,6 +19,14 @@ const schema = z.object({
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().optional(),
+  EMAIL_PROVIDER: z.enum(["console", "resend", "zoho"]).default("console"),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default("no-reply@example.com"),
+  ZOHO_SMTP_HOST: z.string().default("smtp.zoho.in"),
+  ZOHO_SMTP_PORT: z.coerce.number().int().default(465),
+  ZOHO_SMTP_USER: z.string().optional(),
+  ZOHO_SMTP_PASS: z.string().optional(),
+  ZOHO_SMTP_FROM: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

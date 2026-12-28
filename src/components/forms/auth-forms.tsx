@@ -95,6 +95,15 @@ export function SignInForm() {
         error={errors.password}
       />
 
+      <div className="flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="link-underline text-sm font-medium text-forest-800"
+        >
+          Forgot password?
+        </Link>
+      </div>
+
       <Button
         type="submit"
         size="lg"

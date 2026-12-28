@@ -30,6 +30,7 @@ model User {
 
   roles          UserRole[]
   sessions       Session[]
+  authTokens     AuthToken[]
   cart           Cart?
   addresses      Address[]
   orders         Order[]
@@ -105,6 +106,27 @@ model Session {
 
   @@index([userId, expiresAt])
   @@map("sessions")
+}
+
+/**
+ * Single-use hashed tokens for email verification and password reset. Only the
+ * SHA-256 hash of the raw token is stored, matching the session pattern. Rows
+ * are inert once consumedAt is set and can be pruned by expiry at any time.
+ */
+model AuthToken {
+  id          String    @id @default(cuid())
+  userId      String
+  type        String // EMAIL_VERIFY | PASSWORD_RESET
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  requestedIp String?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("auth_tokens")
 }
 
 model Address {

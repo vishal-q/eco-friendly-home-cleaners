@@ -24,13 +24,13 @@ export function SectionHeading({
         className,
       )}
     >
-      <div className={cn("space-y-2", align === "center" && "max-w-2xl")}>
+      <div className={cn("space-y-3", align === "center" && "max-w-2xl")}>
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h2 className="font-display text-3xl leading-tight text-forest-950 sm:text-[2.35rem]">
+        <h2 className="font-display text-[2.1rem] leading-tight tracking-[-0.03em] text-forest-950 sm:text-[2.6rem]">
           {title}
         </h2>
         {description ? (
-          <p className="max-w-xl text-[0.98rem] leading-relaxed text-ink-600">
+          <p className="max-w-xl text-[1rem] leading-relaxed text-ink-500">
             {description}
           </p>
         ) : null}

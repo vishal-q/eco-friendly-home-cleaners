@@ -2,7 +2,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * Renvyora wordmark. The mark is drawn with SVG so it stays sharp at every size.
+ * Renvyora wordmark. SVG leaf icon keeps the premium botanical identity sharp
+ * at every size without depending on icon font loading.
  */
 export function Logo({
   tone = "dark",
@@ -18,16 +19,17 @@ export function Logo({
       href="/"
       aria-label="Home — Renvyora"
       className={cn(
-        "group inline-flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-400",
+        "group inline-flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-400",
         className,
       )}
     >
+      {/* Premium circular mark with leaf motif */}
       <span
         className={cn(
-          "grid size-9 place-items-center rounded-full border",
+          "grid size-9 place-items-center rounded-full border transition-transform duration-[var(--duration-fast)] group-hover:scale-105",
           tone === "light"
-            ? "border-sand-50/30 bg-sand-50/10"
-            : "border-forest-900/15 bg-forest-900",
+            ? "border-sand-50/25 bg-gradient-to-br from-sand-50/20 to-transparent"
+            : "border-forest-800/15 bg-gradient-to-br from-forest-800 to-forest-950",
         )}
       >
         <svg
@@ -38,7 +40,7 @@ export function Logo({
           )}
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.35"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -49,10 +51,11 @@ export function Logo({
           <path d="M7 20h10" />
         </svg>
       </span>
+
       <span className="leading-none">
         <span
           className={cn(
-            "block font-display text-[1.05rem] tracking-tight",
+            "block font-display text-[1.08rem] tracking-tight",
             tone === "light" ? "text-sand-50" : "text-forest-950",
           )}
         >
@@ -61,8 +64,8 @@ export function Logo({
         {showTagline ? (
           <span
             className={cn(
-              "mt-1 block text-[0.6rem] uppercase tracking-[0.22em]",
-              tone === "light" ? "text-sand-200/80" : "text-ink-400",
+              "mt-0.5 block text-[0.58rem] uppercase tracking-[0.24em]",
+              tone === "light" ? "text-sand-300/70" : "text-ink-400",
             )}
           >
             Refillable cleaning

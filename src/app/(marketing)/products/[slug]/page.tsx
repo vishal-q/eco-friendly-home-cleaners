@@ -59,17 +59,17 @@ export default async function ProductDetailPage({
         className="mb-6"
       />
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         <ProductGallery images={productGallery(product)} name={product.name} />
 
-        <div className="space-y-6">
+        <div className="space-y-7">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="forest">{typeLabel(product.productType)}</Badge>
               <Badge tone="sand">{product.category.name}</Badge>
               {product.isDemo ? <Badge tone="warning">Demo record</Badge> : null}
             </div>
-            <h1 className="font-display text-3xl leading-tight text-forest-950 sm:text-4xl">
+            <h1 className="font-display text-3xl leading-tight tracking-[-0.02em] text-forest-950 sm:text-4xl">
               {product.name}
             </h1>
             <p className="text-[1.02rem] leading-relaxed text-ink-600">
@@ -80,7 +80,7 @@ export default async function ProductDetailPage({
 
           <PurchasePanel product={product} />
 
-          <div className="grid gap-2.5 rounded-xl border border-sand-200 bg-sand-50/60 p-4 text-sm text-ink-600 sm:grid-cols-3">
+          <div className="grid gap-2.5 rounded-2xl border border-sand-200 bg-gradient-to-br from-forest-50/50 to-sand-50 p-4 text-sm text-ink-600 sm:grid-cols-3">
             <p className="flex items-center gap-2">
               <QrCode className="size-4 text-forest-600" aria-hidden="true" />
               QR preparation card
@@ -96,17 +96,17 @@ export default async function ProductDetailPage({
           </div>
 
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div className="rounded-lg border border-sand-200 px-3 py-2">
+            <div className="rounded-xl border border-sand-200 bg-white px-3.5 py-2.5 shadow-[var(--shadow-soft)]">
               <dt className="text-xs text-ink-400">Price per refill</dt>
-              <dd className="font-medium text-ink-900">
+              <dd className="mt-0.5 font-semibold text-ink-900">
                 {product.pricePerRefillMinor !== null
                   ? formatPrice(product.pricePerRefillMinor, product.currency)
                   : "Not set"}
               </dd>
             </div>
-            <div className="rounded-lg border border-sand-200 px-3 py-2">
+            <div className="rounded-xl border border-sand-200 bg-white px-3.5 py-2.5 shadow-[var(--shadow-soft)]">
               <dt className="text-xs text-ink-400">Price per 500 ml</dt>
-              <dd className="font-medium text-ink-900">
+              <dd className="mt-0.5 font-semibold text-ink-900">
                 {product.pricePer500mlMinor !== null
                   ? formatPrice(product.pricePer500mlMinor, product.currency)
                   : "Not applicable"}

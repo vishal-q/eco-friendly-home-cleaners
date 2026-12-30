@@ -2,6 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
+import {
+  IMG_LIFESTYLE_KITCHEN,
+  IMG_LIFESTYLE_BATHROOM,
+  IMG_ECO_PACKAGING,
+  IMG_BOTANICALS,
+} from "@/lib/products/images";
 import type { HomeContent } from "@/lib/cms/defaults";
 
 const pillars = [
@@ -26,58 +32,68 @@ export function BrandStorySection({ c }: { c: HomeContent }) {
   return (
     <section className="section overflow-hidden">
       <div className="container-page">
-        {/* Main 2-col editorial layout */}
-        <div className="grid items-center gap-14 lg:grid-cols-[1fr_1fr]">
-          {/* Image side — 3D tilt card */}
+
+        {/* ── Main editorial row ─────────────────────────── */}
+        <div className="grid items-center gap-14 lg:grid-cols-2">
+
+          {/* Image collage — 3D tilt */}
           <div className="perspective-container order-2 lg:order-1">
-            <div className="card-3d relative mx-auto max-w-md overflow-hidden rounded-3xl border border-sand-200 shadow-[var(--shadow-pop)]">
-              <Image
-                src="/images/starter-kit.jpg"
-                alt="Renvyora starter kit — glass bottle with pods"
-                width={600}
-                height={700}
-                className="h-auto w-full object-cover"
-              />
-              {/* Dark overlay with text */}
-              <div className="glass-dark absolute inset-x-0 bottom-0 p-6">
-                <p className="eyebrow text-sand-400">Our philosophy</p>
-                <p className="mt-2 font-display text-2xl font-light text-sand-50">
-                  Keep the bottle.
-                  <br />
-                  Replace only the pod.
+            <div className="card-3d relative mx-auto max-w-md">
+              {/* Primary large image */}
+              <div className="overflow-hidden rounded-3xl border border-sand-200 shadow-[var(--shadow-pop)]">
+                <Image
+                  src={IMG_LIFESTYLE_KITCHEN}
+                  alt="Renvyora glass bottle in kitchen — natural lighting"
+                  width={600}
+                  height={680}
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+              {/* Stacked second image */}
+              <div className="absolute -bottom-6 -right-6 w-40 overflow-hidden rounded-2xl border border-sand-200 shadow-[var(--shadow-lift)] ring-2 ring-white lg:-right-8 lg:w-48">
+                <Image
+                  src={IMG_ECO_PACKAGING}
+                  alt="Sustainable eco packaging"
+                  width={192}
+                  height={192}
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+              {/* Dark overlay badge */}
+              <div className="glass-dark absolute inset-x-4 bottom-6 rounded-2xl p-4">
+                <p className="eyebrow text-forest-300">Our philosophy</p>
+                <p className="mt-2 font-display text-xl font-light text-sand-50">
+                  Keep the bottle.<br />Replace only the pod.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Text side */}
-          <div className="order-1 space-y-8 lg:order-2">
+          {/* Text */}
+          <div className="order-1 space-y-7 lg:order-2">
             <div>
               <p className="eyebrow flex items-center gap-2">
                 <Leaf className="size-3.5 text-forest-500" aria-hidden="true" />
                 Brand story
               </p>
-              <h2 className="mt-3 font-display text-[2.6rem] leading-tight tracking-[-0.03em] text-forest-950">
+              <h2 className="mt-3 font-display text-[2.6rem] font-light leading-tight tracking-[-0.035em] text-forest-950">
                 {c.aboutTitle}
               </h2>
-              <p className="mt-4 text-[1rem] leading-relaxed text-ink-500">
-                {c.aboutBody}
-              </p>
+              <p className="mt-4 text-[1rem] leading-[1.8] text-ink-500">{c.aboutBody}</p>
             </div>
 
-            {/* Pillars */}
-            <ul className="space-y-4">
-              {pillars.map((pillar) => (
+            <ul className="space-y-3">
+              {pillars.map((p) => (
                 <li
-                  key={pillar.title}
-                  className="flex gap-4 rounded-2xl border border-sand-200 bg-white p-5 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-[var(--shadow-soft)]"
+                  key={p.title}
+                  className="hover-lift flex gap-4 rounded-2xl border border-sand-200 bg-white p-5"
                 >
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest-900 text-sm font-medium text-sand-100">
-                    {pillar.icon}
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest-900 text-sm text-sand-100">
+                    {p.icon}
                   </span>
                   <div>
-                    <h3 className="font-semibold text-forest-950">{pillar.title}</h3>
-                    <p className="mt-0.5 text-sm leading-relaxed text-ink-500">{pillar.body}</p>
+                    <h3 className="font-semibold text-forest-950">{p.title}</h3>
+                    <p className="mt-0.5 text-sm leading-relaxed text-ink-500">{p.body}</p>
                   </div>
                 </li>
               ))}
@@ -89,16 +105,19 @@ export function BrandStorySection({ c }: { c: HomeContent }) {
           </div>
         </div>
 
-        {/* Mission + Vision cards below */}
-        <div className="mt-14 grid gap-5 sm:grid-cols-2">
+        {/* ── Mission / Vision cards ─────────────────────── */}
+        <div className="mt-16 grid gap-5 sm:grid-cols-2">
           {[
-            { label: "Mission", title: c.missionTitle, body: c.missionBody, bg: "from-forest-50 to-sand-50" },
-            { label: "Vision",  title: c.visionTitle,  body: c.visionBody,  bg: "from-sand-50 to-clay-100/40" },
+            { label: "Mission", title: c.missionTitle, body: c.missionBody, img: IMG_LIFESTYLE_BATHROOM, bg: "from-forest-50 to-sand-50" },
+            { label: "Vision",  title: c.visionTitle,  body: c.visionBody,  img: IMG_BOTANICALS,         bg: "from-sand-50 to-clay-100/40" },
           ].map((card) => (
             <article
               key={card.label}
-              className={`hover-lift rounded-3xl border border-sand-200 bg-gradient-to-br ${card.bg} p-8`}
+              className={`hover-lift relative overflow-hidden rounded-3xl border border-sand-200 bg-gradient-to-br ${card.bg} p-8`}
             >
+              <div className="absolute right-0 top-0 h-32 w-32 overflow-hidden rounded-bl-3xl opacity-30">
+                <Image src={card.img} alt="" fill sizes="128px" className="object-cover" />
+              </div>
               <p className="eyebrow">{card.label}</p>
               <div className="highlight-bar mt-3">
                 <h3 className="font-display text-2xl text-forest-950">{card.title}</h3>

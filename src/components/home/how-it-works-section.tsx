@@ -1,28 +1,26 @@
-import { preparationSteps } from "@/lib/catalog";
-import { SectionHeading } from "@/components/sections/section-heading";
-import { buttonStyles } from "@/components/ui/button";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { buttonStyles } from "@/components/ui/button";
+import { SectionHeading } from "@/components/sections/section-heading";
+import { preparationSteps } from "@/lib/catalog";
+import {
+  IMG_BOTTLE_CLEAR,
+  IMG_PODS_HERO,
+  IMG_LIFESTYLE_KITCHEN,
+} from "@/lib/products/images";
 import type { HomeContent } from "@/lib/cms/defaults";
 
-const stepGradients = [
-  "from-forest-50 to-sand-50",
-  "from-sand-50 to-clay-100",
-  "from-forest-100/60 to-forest-50",
-];
-
-const stepAccents = [
-  "bg-forest-900 text-sand-50",
-  "bg-clay-600 text-white",
-  "bg-forest-700 text-sand-50",
-];
+const stepImages = [IMG_BOTTLE_CLEAR, IMG_PODS_HERO, IMG_LIFESTYLE_KITCHEN];
+const stepColors = ["from-forest-50 to-sand-50", "from-sand-50 to-clay-100/30", "from-forest-100/50 to-forest-50"];
+const stepAccents = ["bg-forest-900 text-sand-50", "bg-clay-600 text-white", "bg-forest-700 text-sand-50"];
 
 export function HowItWorksSection({ c }: { c: HomeContent }) {
   return (
     <section className="section texture-linen relative overflow-hidden">
-      {/* Decorative large number behind section */}
+      {/* Ghost number */}
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[22rem] font-light leading-none text-sand-200/40"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[20rem] font-light leading-none text-sand-200/30"
         aria-hidden="true"
       >
         3
@@ -44,54 +42,40 @@ export function HowItWorksSection({ c }: { c: HomeContent }) {
           {preparationSteps.map((step, index) => (
             <li
               key={step.step}
-              className={`hover-lift relative overflow-hidden rounded-3xl bg-gradient-to-br border border-sand-200 p-8 ${stepGradients[index]}`}
+              className={`hover-lift relative overflow-hidden rounded-3xl border border-sand-200 bg-gradient-to-br p-0 ${stepColors[index]}`}
             >
-              {/* Connector arrow — only on desktop between cards */}
-              {index < preparationSteps.length - 1 ? (
-                <div
-                  className="absolute -right-4 top-1/2 z-10 hidden -translate-y-1/2 md:block"
-                  aria-hidden="true"
-                >
-                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                    <path
-                      d="M4 16h20M18 10l6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-sand-400"
-                    />
-                  </svg>
-                </div>
-              ) : null}
-
-              {/* Ghost step number */}
-              <span
-                className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[8rem] font-light leading-none text-sand-200/60"
-                aria-hidden="true"
-              >
-                {step.step}
-              </span>
-
-              <div className="relative space-y-4">
-                {/* Step badge */}
+              {/* Product image header */}
+              <div className="relative h-48 overflow-hidden">
+                <Image
+                  src={stepImages[index]}
+                  alt={step.title}
+                  fill
+                  sizes="(min-width: 768px) 33vw, 90vw"
+                  className="object-cover transition-transform duration-700 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/30" />
+                {/* Step number */}
                 <span
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold shadow-soft ${stepAccents[index]}`}
+                  className={`absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold shadow-soft ${stepAccents[index]}`}
                 >
                   {index + 1}
                 </span>
+              </div>
 
-                <div className="space-y-2">
-                  <h3 className="font-display text-[1.5rem] leading-tight text-forest-950">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-ink-500">{step.body}</p>
-                </div>
-
-                {/* Visual detail strip */}
-                <div className="pt-2">
-                  <div className="h-0.5 w-12 rounded-full bg-gradient-to-r from-forest-400 to-transparent" />
-                </div>
+              {/* Text content */}
+              <div className="relative space-y-3 p-7">
+                {/* Ghost large digit */}
+                <span
+                  className="pointer-events-none absolute -right-2 -top-6 select-none font-display text-[7rem] font-light leading-none text-sand-200/50"
+                  aria-hidden="true"
+                >
+                  {step.step}
+                </span>
+                <h3 className="font-display text-[1.4rem] leading-tight text-forest-950">
+                  {step.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-ink-500">{step.body}</p>
+                <div className="h-0.5 w-10 rounded-full bg-gradient-to-r from-forest-400 to-transparent" />
               </div>
             </li>
           ))}

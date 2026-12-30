@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
     "@libsql/hrana-client",
     "libsql",
   ],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

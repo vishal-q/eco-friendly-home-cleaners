@@ -1,23 +1,21 @@
 import type { ProductDto } from "@/lib/products/dto";
+import {
+  imageForProduct,
+  galleryForProduct,
+  PRODUCT_TYPE_IMAGE,
+  IMG_BOTTLE_HERO,
+} from "./images";
 
-const fallbackByType: Record<string, string> = {
-  STARTER_KIT: "/images/starter-kit.jpg",
-  REFILL: "/images/pods.jpg",
-  BUNDLE: "/images/bottle-detail.jpg",
-};
-
+/** Returns the best single image URL for a product card or og:image. */
 export function productImage(product: ProductDto): string {
-  return product.images[0]?.url ?? fallbackByType[product.productType] ?? "/images/hero-bottle.jpg";
+  if (product.images[0]?.url) return product.images[0].url;
+  return imageForProduct(product.slug, product.productType);
 }
 
+/** Returns 3–4 image URLs for the product detail gallery. */
 export function productGallery(product: ProductDto): string[] {
-  const urls = product.images.map((image) => image.url);
-  if (urls.length) return urls;
-  return [
-    productImage(product),
-    "/images/pods.jpg",
-    "/images/hero-bottle.jpg",
-  ];
+  if (product.images.length >= 2) return product.images.map((i) => i.url);
+  return galleryForProduct(product.slug, product.productType);
 }
 
 export const TYPE_LABELS: Record<string, string> = {

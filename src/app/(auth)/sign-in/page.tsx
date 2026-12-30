@@ -3,17 +3,23 @@ import { Suspense } from "react";
 import { SignInForm } from "@/components/forms/auth-forms";
 import { Skeleton } from "@/components/ui/feedback";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in — Renvyora" };
 
 export default function SignInPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-forest-950">Welcome back</h1>
-        <p className="text-sm text-ink-600">
-          Sign in to see your orders, refill plans and support tickets.
+        <p className="eyebrow">Welcome back</p>
+        <h1 className="font-display text-[2.2rem] font-light leading-tight tracking-[-0.03em] text-forest-950">
+          Sign in to
+          <br />
+          your account
+        </h1>
+        <p className="text-[0.9rem] text-ink-500">
+          Orders, refill plans and support — all in one place.
         </p>
       </div>
+
       <Suspense fallback={<Skeleton className="h-64 w-full" rounded="lg" />}>
         <SignInForm />
       </Suspense>

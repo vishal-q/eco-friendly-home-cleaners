@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { SignUpForm } from "@/components/forms/auth-forms";
 
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata: Metadata = { title: "Create account — Renvyora" };
 
 export default function SignUpPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-forest-950">
-          Create your account
+        <p className="eyebrow">Join Renvyora</p>
+        <h1 className="font-display text-[2.2rem] font-light leading-tight tracking-[-0.03em] text-forest-950">
+          Create your
+          <br />
+          account
         </h1>
-        <p className="text-sm text-ink-600">
-          Needed for orders, refill plans and support. You can delete it at any
-          time.
+        <p className="text-[0.9rem] text-ink-500">
+          Free account. No card needed. Delete it any time.
         </p>
       </div>
       <SignUpForm />
